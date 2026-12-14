@@ -1,0 +1,62 @@
+{
+  "mapVersion": "2.1.0",
+  "audience": "CRO",
+  "scopeBinding": "session.croId",
+  "routes": [
+    {
+      "path": "/",
+      "purpose": "CRO portfolio dashboard showing assigned cohort counts, capacity & shift hours, parent-change approvals, support tickets, and needs-attention queue"
+    }
+  ],
+  "entities": {
+    "AssignedStudent": {
+      "readableFields": ["id", "publicCode", "studentName", "parentName", "parentCode", "currentStage", "stageEnteredAt", "automationPaused", "escalationReason"],
+      "serverBoundFilter": "assigned_cro_id = session.croId"
+    },
+    "NotificationAttempt": {
+      "readableFields": ["channel", "status", "scheduledFor", "sentAt", "errorCode"],
+      "serverBoundFilter": "student.assigned_cro_id = session.croId"
+    },
+    "ParentChangeRequest": {
+      "readableFields": ["studentName", "proposedParentName", "proposedParentPhone", "proposedParentEmail", "status"],
+      "serverBoundFilter": "student.assigned_cro_id = session.croId"
+    }
+  },
+  "tools": [
+    {
+      "name": "list_my_assigned_students",
+      "kind": "READ",
+      "requiresConfirmation": false,
+      "argsSchema": { "stageFilter": { "type": "string", "optional": true } },
+      "description": "Lists students assigned to the signed-in CRO."
+    },
+    {
+      "name": "inspect_assigned_student_history",
+      "kind": "READ",
+      "requiresConfirmation": false,
+      "argsSchema": { "studentId": { "type": "string", "minLength": 1, "maxLength": 64 } },
+      "description": "Reads stage timeline and notification logs for an assigned student using UUID or 6-digit student code."
+    },
+    {
+      "name": "propose_manual_resend",
+      "kind": "WRITE_PROPOSAL",
+      "requiresConfirmation": true,
+      "confirmationTier": 2,
+      "argsSchema": {
+        "studentId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "reason": { "type": "string", "minLength": 5, "maxLength": 300 }
+      },
+      "description": "Proposes an audited manual step resend for an assigned student; requires explicit confirmation modal."
+    }
+  ],
+  "scopedApiActions": [
+    "/api/ops/students/[id]/fix-contact",
+    "/api/ops/needs-attention/[id]/resolve",
+    "/api/ops/students/[id]/simulate-stage6",
+    "/api/ops/parent-changes/[id]"
+  ],
+  "refusalPolicy": {
+    "unassignedStudent": "Access denied: you can only inspect or act on students assigned to you.",
+    "globalConfiguration": "Access denied: global scheduler, templates, pause controls, and system rules require ADMIN role."
+  }
+}

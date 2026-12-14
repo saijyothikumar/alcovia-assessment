@@ -1,0 +1,145 @@
+{
+  "mapVersion": "2.1.0",
+  "audience": "ADMIN",
+  "scopeBinding": "session.adminId",
+  "routes": [
+    {
+      "path": "/",
+      "purpose": "Ops Cockpit: 12-hour Clock control, CRO workload & capacity summary, Needs Attention queue, Parent-change approvals, Support tickets, Student Pipeline with archive/recently-left & instant CRO/welcome credentials, and Slide-Over Inspector"
+    },
+    {
+      "path": "/config",
+      "purpose": "Workflow & Questions: targeted Everyone/Select-Students config rollouts, quiet hours, escalation & IVR triggers, channel fallback, notices & resources preview, templates, flowchart, and analytics"
+    },
+    {
+      "path": "/app",
+      "purpose": "Student portal preview for onboarding profile, daily check-ins, business initiative tracker, peer showcase, and 1:1 mentor sessions"
+    },
+    {
+      "path": "/parent",
+      "purpose": "Parent family portal preview for multi-child tracking, consistency graphs, mentor attendance, business milestones, and guardian contacts"
+    },
+    {
+      "path": "/sandbox",
+      "purpose": "Scenario Sandbox: 1-click automated scenarios, payment/trial triggers, channel fault toggles, Parent inbox, APK handshake, CRO feed, and Demo Snapshot Reset"
+    },
+    {
+      "path": "/lab",
+      "purpose": "Diagnostics Lab: goal tag extractor, question tree linter, CRO brief, SLA telemetry, morning herd-jitter simulator"
+    },
+    {
+      "path": "/onboard/[token]",
+      "purpose": "Parent onboarding form entry via unique expiring token"
+    }
+  ],
+  "entities": {
+    "Student": {
+      "stages": [
+        "TRIGGERED",
+        "PARENT_LINK_SENT",
+        "PARENT_FORM_COMPLETED",
+        "APK_LINK_SENT",
+        "APP_INSTALLED",
+        "FIRST_LOGIN_DONE",
+        "ADAPTIVE_ONBOARDED",
+        "ACTIVE_ENGAGED",
+        "ESCALATED_TO_CRO",
+        "ARCHIVED"
+      ],
+      "identifiers": ["id (uuid)", "publicCode (6-digit Luhn code)"],
+      "invariants": [
+        "stage_changes_only_via_atomic_transitionAndEnqueue",
+        "no_hard_deletes"
+      ]
+    },
+    "OutboxJob": {
+      "statuses": ["queued", "running", "paused", "sent", "failed", "superseded", "dead_letter"]
+    },
+    "ConfigVersion": {
+      "versioning": "append_only_immutable_v_plus_1"
+    },
+    "QuestionTreeVersion": {
+      "versioning": "append_only_immutable_v_plus_1_pinned_per_active_session"
+    },
+    "AuditLog": {
+      "integrity": "hash_chained_append_only_no_update_no_delete"
+    }
+  },
+  "tools": [
+    {
+      "name": "query_pipeline_summary",
+      "kind": "READ",
+      "requiresConfirmation": false,
+      "argsSchema": { "stage": { "type": "string", "optional": true } },
+      "description": "Summarizes counts by stage, CRO workloads, and active needs-attention alerts."
+    },
+    {
+      "name": "inspect_student_diagnostics",
+      "kind": "READ",
+      "requiresConfirmation": false,
+      "argsSchema": { "studentId": { "type": "string", "minLength": 1, "maxLength": 64 } },
+      "description": "Reads student timeline, notification logs, outbox jobs, and login flags using UUID or 6-digit student code."
+    },
+    {
+      "name": "navigate_ops_route",
+      "kind": "READ",
+      "requiresConfirmation": false,
+      "argsSchema": {
+        "path": {
+          "type": "string",
+          "enum": ["/", "/config", "/app", "/parent", "/sandbox", "/lab"]
+        }
+      },
+      "description": "Navigates the admin UI to the requested route."
+    },
+    {
+      "name": "propose_grant_trial",
+      "kind": "WRITE_PROPOSAL",
+      "requiresConfirmation": true,
+      "confirmationTier": 2,
+      "rateLimitPerHour": 20,
+      "argsSchema": {
+        "studentName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "parentPhone": { "type": "string", "minLength": 10, "maxLength": 16 },
+        "parentEmail": { "type": "string", "minLength": 5, "maxLength": 120 },
+        "reason": { "type": "string", "minLength": 5, "maxLength": 300 }
+      },
+      "description": "Proposes creating a trial student; opens confirmation modal before execution."
+    },
+    {
+      "name": "propose_pause_or_resume",
+      "kind": "WRITE_PROPOSAL",
+      "requiresConfirmation": true,
+      "confirmationTier": 2,
+      "argsSchema": {
+        "studentId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "paused": { "type": "boolean" },
+        "reason": { "type": "string", "minLength": 5, "maxLength": 300 }
+      },
+      "description": "Proposes pausing or resuming student automation; opens confirmation modal."
+    },
+    {
+      "name": "propose_manual_resend",
+      "kind": "WRITE_PROPOSAL",
+      "requiresConfirmation": true,
+      "confirmationTier": 2,
+      "rateLimitPerHour": 10,
+      "argsSchema": {
+        "studentId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "reason": { "type": "string", "minLength": 5, "maxLength": 300 }
+      },
+      "description": "Proposes an audited manual resend override; opens confirmation modal."
+    }
+  ],
+  "opsEndpoints": [
+    "/api/ops/students/[id]/fix-contact",
+    "/api/ops/needs-attention/[id]/resolve",
+    "/api/ops/students/[id]/simulate-stage6"
+  ],
+  "forbiddenCapabilities": [
+    "hard_delete_any_record",
+    "modify_or_delete_audit_logs",
+    "bypass_state_machine_validation",
+    "mass_resend_without_tier3_confirmation"
+  ]
+}

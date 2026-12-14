@@ -1,0 +1,48 @@
+{
+  "name": "cohort-onboarding-engine",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "dev": "next dev --turbopack",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "db:migrate": "tsx src/db/migrate.ts",
+    "db:seed": "tsx src/db/seed.ts",
+    "db:seed:demo": "tsx src/db/seed.ts",
+    "test:db": "tsx src/db/__tests__/live-m2-e2e.ts && tsx src/db/__tests__/live-m4-e2e.ts && tsx src/db/__tests__/live-m5-e2e.ts",
+    "test:db:m4": "tsx src/db/__tests__/live-m4-e2e.ts",
+    "test:db:m5": "tsx src/db/__tests__/live-m5-e2e.ts",
+    "verify": "node scripts/verify.mjs"
+  },
+  "dependencies": {
+    "@floating-ui/react": "^0.27.4",
+    "@xyflow/react": "^13.1.0",
+    "geist": "^1.10.0",
+    "jose": "^6.0.10",
+    "lucide-react": "^0.475.0",
+    "next": "^15.3.0",
+    "postgres": "^3.4.5",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "recharts": "^3.11.3",
+    "server-only": "^0.0.1",
+    "sonner": "^2.0.1",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.0.9",
+    "@types/node": "^22.13.10",
+    "@types/react": "^19.0.10",
+    "@types/react-dom": "^19.0.4",
+    "tailwindcss": "^4.0.9",
+    "tsx": "^4.19.3",
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.7"
+  }
+}

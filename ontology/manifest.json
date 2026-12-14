@@ -1,0 +1,67 @@
+{
+  "$schema": "org-ontology-manifest/v1",
+  "mapVersion": "2.0.0",
+  "updatedAt": "2026-12-13T14:00:00+05:30",
+  "projectionRule": "server_selects_partition_by_verified_session_role",
+  "partitions": {
+    "STUDENT": {
+      "file": "ontology/student.map.json",
+      "version": "2.0.0",
+      "strictZeroLeak": true
+    },
+    "PARENT": {
+      "file": "ontology/parent.map.json",
+      "version": "2.0.0",
+      "strictZeroLeak": true
+    },
+    "CRO": {
+      "file": "ontology/cro.map.json",
+      "version": "2.0.0",
+      "strictZeroLeak": false
+    },
+    "ADMIN": {
+      "file": "ontology/admin.map.json",
+      "version": "2.0.0",
+      "strictZeroLeak": false
+    }
+  },
+  "isolationAssertions": {
+    "forbiddenSubstringsInStudentAndParent": [
+      "/config",
+      "/sandbox",
+      "/lab",
+      "grant_trial",
+      "audit_logs",
+      "needs_attention",
+      "escalat",
+      "outbox_jobs",
+      "razorpay",
+      "fast_forward",
+      "virtual_clock",
+      "sim_clock",
+      "question_tree_versions",
+      "config_versions",
+      "stage_transitions",
+      "notification_attempts",
+      "pause_automation",
+      "manual_resend",
+      "propose_",
+      "confirmationtier",
+      "parent_link_sent",
+      "apk_link_sent",
+      "cro",
+      "admin"
+    ],
+    "forbiddenSubstringsInCro": [
+      "/config",
+      "/sandbox",
+      "/lab",
+      "propose_grant_trial",
+      "propose_pause_or_resume",
+      "question_tree_versions",
+      "config_versions",
+      "virtual_clock",
+      "fast_forward"
+    ]
+  }
+}

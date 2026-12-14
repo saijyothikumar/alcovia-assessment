@@ -1,0 +1,87 @@
+{
+  "mapVersion": "2.1.0",
+  "audience": "STUDENT",
+  "scopeBinding": "session.studentId",
+  "routes": [
+    {
+      "path": "/app",
+      "purpose": "Student single-screen hub showing daily check-ins, locked private reflections, next 1:1 mentor sync, rank badge, up to 5 live ventures, peer showcase, and AI reading guides"
+    },
+    {
+      "path": "/app#onboarding",
+      "purpose": "3-layer adaptive onboarding questions tailored to student interests, weekly study hours, and mentor preferences"
+    },
+    {
+      "path": "/app#daily-log",
+      "purpose": "Daily deep study, subject focus, and movement check-in with edit mode, bounded calendar, yesterday prefill, streak freeze protection, locked reflections archive, and consistency graph"
+    },
+    {
+      "path": "/app#mentor-sessions",
+      "purpose": "Mentor-assigned 1:1 sessions with 10-minute pre-start Meet link unlock, 48-hour reschedule window, broken-link flag, and session feedback"
+    },
+    {
+      "path": "/app#business-venture",
+      "purpose": "Real-world ventures portfolio supporting up to 5 live active projects, completed and stopped history filters, comments, achievements, and parent/advisor completion alerts"
+    }
+  ],
+  "entities": {
+    "StudentProfile": {
+      "readableFields": ["firstName", "publicCode", "grade", "track", "rankTitle", "onboardingCompleted", "streakDays", "streakFreezesAvailable", "advisorName", "advisorCode", "accessibilityPreferences"],
+      "serverBoundFilter": "id = session.studentId"
+    },
+    "OnboardingSession": {
+      "readableFields": ["currentQuestionId", "progressPercent", "completedAt"],
+      "serverBoundFilter": "student_id = session.studentId"
+    },
+    "DailyLog": {
+      "readableFields": ["logDate", "studyMinutes", "subjects", "healthActivity", "reflectionNote"],
+      "serverBoundFilter": "student_id = session.studentId"
+    },
+    "MentorSession": {
+      "readableFields": ["scheduledAt", "mentorName", "topic", "status", "meetUrl", "feedbackIssue"],
+      "serverBoundFilter": "student_id = session.studentId"
+    },
+    "BusinessInitiative": {
+      "readableFields": ["title", "summary", "currentPhase", "status", "mentorFeedback", "achievements", "tasks", "comments"],
+      "serverBoundFilter": "student_id = session.studentId"
+    }
+  },
+  "visibilityContract": {
+    "sharedWithParent": ["onboardingMilestones", "missedSessionAlerts", "repeatedDailyLogMisses", "businessMilestones"],
+    "privateToStudent": ["personalGoalReflections", "draftStudyNotes"]
+  },
+  "tools": [
+    {
+      "name": "get_my_progress",
+      "kind": "READ",
+      "requiresConfirmation": false,
+      "argsSchema": {},
+      "description": "Returns the signed-in student's own onboarding progress, streak count, streak freezes, and upcoming 1:1 sessions."
+    },
+    {
+      "name": "navigate_app_section",
+      "kind": "READ",
+      "requiresConfirmation": false,
+      "argsSchema": {
+        "path": {
+          "type": "string",
+          "enum": ["/app", "/app#onboarding", "/app#daily-log", "/app#mentor-sessions", "/app#business-venture"]
+        }
+      },
+      "description": "Returns a quick navigation link to a student portal section."
+    },
+    {
+      "name": "extract_goal_tags",
+      "kind": "READ",
+      "requiresConfirmation": false,
+      "argsSchema": {
+        "goalText": { "type": "string", "minLength": 5, "maxLength": 300 }
+      },
+      "description": "Extracts structured interest tags from the student's own goal statement."
+    }
+  ],
+  "refusalPolicy": {
+    "otherStudentData": "Only your own workspace data is accessible here.",
+    "unsupportedOperations": "That action is not available in the student portal."
+  }
+}

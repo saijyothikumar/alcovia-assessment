@@ -1,0 +1,58 @@
+{
+  "mapVersion": "2.1.0",
+  "audience": "PARENT",
+  "scopeBinding": "session.parentId",
+  "routes": [
+    {
+      "path": "/parent",
+      "purpose": "Family overview showing linked children, engagement scorecard, mentor session attendance, business milestones, advisor contact line, and profile settings"
+    },
+    {
+      "path": "/parent#consistency",
+      "purpose": "Daily check-in consistency chart, attendance status, and upcoming mentor session overview"
+    },
+    {
+      "path": "/parent#guardians",
+      "purpose": "Manage up to five authorized parents and guardians per student including edit and removal confirmations"
+    },
+    {
+      "path": "/onboard/[token]",
+      "purpose": "Single-use parent consent form for confirming student details, preferred contact channel, optional co-parent invite, and setup instructions"
+    }
+  ],
+  "entities": {
+    "FamilyOverview": {
+      "readableFields": ["studentName", "publicCode", "streakDays", "streakFreezesAvailable", "mentorSessions", "businessInitiative", "advisorContact"],
+      "serverBoundFilter": "linked via student_guardians for session.parentId"
+    },
+    "GuardianList": {
+      "readableFields": ["name", "relationship", "phone", "email", "isPrimary"],
+      "writableFields": ["name", "relationship", "phone", "email"]
+    }
+  },
+  "tools": [
+    {
+      "name": "get_family_progress",
+      "kind": "READ",
+      "requiresConfirmation": false,
+      "argsSchema": {},
+      "description": "Summarizes linked children's streaks, check-ins, and upcoming mentor sessions."
+    },
+    {
+      "name": "navigate_parent_section",
+      "kind": "READ",
+      "requiresConfirmation": false,
+      "argsSchema": {
+        "path": {
+          "type": "string",
+          "enum": ["/parent", "/parent#consistency", "/parent#guardians"]
+        }
+      },
+      "description": "Navigates directly to a family portal section."
+    }
+  ],
+  "refusalPolicy": {
+    "invalidOrExpiredToken": "This link is invalid or expired. Please request a fresh onboarding link.",
+    "unlinkedStudent": "Only children linked to your parent account can be viewed here."
+  }
+}

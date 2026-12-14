@@ -1,0 +1,14 @@
+node_modules/
+.next*/
+out/
+dist/
+.env
+.env.local
+.env.*.local
+scratch/
+docs/
+.agents/
+AGENTS.md
+Alcovia_Take_Home_Assignment.md
+*.tsbuildinfo
+next-env.d.ts
